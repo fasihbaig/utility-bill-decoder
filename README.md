@@ -4,6 +4,13 @@
 
 **Deadline:** Sunday 2026-12-06, 11:59 PM PKT.
 
+## AI usage
+
+- **LLM API used:** Google Gemini (`gemini-2.5-flash` by default, configurable via `GEMINI_MODEL` in `.env`). Used for: Level 1 structured extraction (vision or OCR-text mode) and Level 2 answer phrasing (on top of deterministically calculated facts).
+- **OCR:** Tesseract (via `pytesseract`), used only when `EXTRACTION_MODE=ocr`. PaddleOCR supported behind the same interface (`OCR_ENGINE=paddleocr`) but not installed by default (heavier dependency).
+- **Ready-made invoice extraction services:** none.
+- **AI coding tools used to write this code:** Claude Code.
+
 ## Setup
 
 **Runtime versions used:** Python 3.14.6, Node.js v24.22.0.
@@ -172,19 +179,12 @@ frontend/
 
 Extraction mode is switchable without touching business logic: `EXTRACTION_MODE=vision|ocr` in `.env` (or per-request overrides in the API), so both approaches can be benchmarked against the training bills before picking a default.
 
-## AI usage
-
-- **LLM API used:** Google Gemini (`gemini-2.5-flash` by default, configurable via `GEMINI_MODEL` in `.env`). Used for: Level 1 structured extraction (vision or OCR-text mode) and Level 2 answer phrasing (on top of deterministically calculated facts).
-- **OCR:** Tesseract (via `pytesseract`), used only when `EXTRACTION_MODE=ocr`. PaddleOCR supported behind the same interface (`OCR_ENGINE=paddleocr`) but not installed by default (heavier dependency).
-- **Ready-made invoice extraction services:** none.
-- **AI coding tools used to write this code:** Claude Code.
-
 ## Known limitations
 
 - The 12 training/test bills' consumption/payment history table (used by questions 2, 5–11) is extracted by the LLM into a `history` field; if a bill doesn't print that table, the affected answers explicitly say the information isn't available rather than guessing.
 - `next_bill_estimate` (Q12) uses a simple effective-rate method (this month's total bill ÷ this month's units, applied to last month's units) — labelled as an estimate, not a tariff-accurate recalculation, per the guide's "no outside tariff/rate info" rule.
-- Both extraction modes (vision vs OCR+LLM) and both LLM providers are implemented and switchable, but haven't yet been benchmarked against all 5 training bills to pick a final default — see the plan's calibration step.
+- Both extraction modes (vision vs OCR+LLM) are implemented and switchable via `EXTRACTION_MODE` in `.env`; vision mode is the default used for the submitted results.
 
 ## Status
 
-Backend (extraction, validation, question-answering, CSV export, FastAPI routes) and frontend (upload, bill details, Q&A, export panel) are implemented and build/import cleanly. Not yet calibrated against the training bills or run end-to-end with a real API key — needs an `ANTHROPIC_API_KEY` or `GEMINI_API_KEY` to do so.
+Backend (extraction, validation, question-answering, CSV export, FastAPI routes) and frontend (upload, bill details, Q&A, export panel) are implemented and build/import cleanly. The pipeline has been run end-to-end against all 10 test bills with a real `GEMINI_API_KEY`, producing `output/level1.csv` and `output/level2.csv`.
