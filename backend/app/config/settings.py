@@ -9,10 +9,7 @@ BACKEND_DIR = Path(__file__).resolve().parent.parent.parent
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=str(BACKEND_DIR / ".env"), extra="ignore")
 
-    llm_provider: str = "anthropic"
-
-    anthropic_api_key: str = ""
-    anthropic_model: str = "claude-sonnet-4-5"
+    llm_provider: str = "gemini"
 
     gemini_api_key: str = ""
     gemini_model: str = "gemini-2.5-flash"

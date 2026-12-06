@@ -43,7 +43,7 @@ There is no test suite yet — verification is: run `generate_results.py` agains
 **The LLM extracts and phrases; deterministic Python code calculates and validates.** Never let the LLM compute a number for Level 2 answers — it only phrases facts that `app/modules/questions/calculator.py` already computed. This is a hard requirement from the challenge guide (numerical accuracy is graded) and from the user.
 
 Everything else follows from two switches, both in `backend/.env`:
-- `LLM_PROVIDER` = `anthropic` | `gemini` — resolved once, in `app/integrations/llm/factory.py`. **Nothing outside `app/integrations/llm/` should import `anthropic` or `google.genai` directly** — go through `get_llm_provider()`.
+- `LLM_PROVIDER` = `gemini` — resolved once, in `app/integrations/llm/factory.py`. **Nothing outside `app/integrations/llm/` should import `google.genai` directly** — go through `get_llm_provider()`.
 - `EXTRACTION_MODE` = `vision` | `ocr` — resolved in `app/modules/extraction/service.py::extract_bill()`, the single entry point for turning an image into a `BillExtraction`.
 
 The API (`app/api/routes/*.py`) and the CLI (`scripts/generate_results.py`) **must** call the exact same service functions (`app/services/bill_processing_service.py::process_bill`, `app/modules/questions/service.py::answer_fixed_question`) — this is a hard submission requirement, not a style preference. If you add a new processing step, add it to the shared service, not to a route handler.
@@ -58,6 +58,6 @@ The API (`app/api/routes/*.py`) and the CLI (`scripts/generate_results.py`) **mu
 ## Environment notes
 
 - Python 3.14 / Node 24 are in use here. Several pinned versions in `requirements.txt` had to be bumped up from an earlier draft because Python 3.14 has no prebuilt wheels for older `numpy`/`pydantic-core`/etc. on this Windows machine (no MSVC/Rust toolchain available to build from source). If `pip install -r requirements.txt` ever fails with a compiler/linker error, the fix is almost always "bump that package to a version with a 3.14 wheel," not "install build tools."
-- `anthropic==2.17.0` and `google-genai==3.7.0` are major-version-newer than what's typically documented online; their APIs were verified directly against this repo's `anthropic_provider.py`/`gemini_provider.py` usage (`client.messages.create`, `genai.Client`, `types.Part.from_bytes`, `types.GenerateContentConfig` all confirmed present).
-- No real API key has been used yet to run the pipeline end-to-end against the training bills — that's the next concrete step (plan's "calibration" phase). Needs `ANTHROPIC_API_KEY` or `GEMINI_API_KEY` in `backend/.env` (copy from `.env.example`, never commit the real file).
+- `google-genai==3.7.0` is major-version-newer than what's typically documented online; its API was verified directly against this repo's `gemini_provider.py` usage (`genai.Client`, `types.Part.from_bytes`, `types.GenerateContentConfig` all confirmed present).
+- Needs `GEMINI_API_KEY` in `backend/.env` (copy from `.env.example`, never commit the real file).
 - Not a git repo yet (`git init` not run) — ask before initializing or making destructive changes.

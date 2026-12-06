@@ -55,7 +55,7 @@ def main() -> None:
     parser.add_argument("--level2-template", required=True, type=Path)
     parser.add_argument("--output-dir", required=True, type=Path)
     parser.add_argument("--extraction-mode", default=None, choices=["vision", "ocr"])
-    parser.add_argument("--llm-provider", default=None, choices=["anthropic", "gemini"])
+    parser.add_argument("--llm-provider", default=None, choices=["gemini"])
     args = parser.parse_args()
 
     bill_ids = _read_level1_template(args.level1_template)

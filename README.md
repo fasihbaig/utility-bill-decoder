@@ -18,7 +18,7 @@ pip install -r requirements.txt
 copy .env.example .env          # then fill in your API key(s)
 ```
 
-Fill in `.env`: set `LLM_PROVIDER` to `anthropic` or `gemini`, and the matching API key (`ANTHROPIC_API_KEY` or `GEMINI_API_KEY`). Set `EXTRACTION_MODE` to `vision` (send the bill image straight to the LLM) or `ocr` (local OCR text → LLM). `OCR_ENGINE=tesseract` requires the [Tesseract OCR](https://github.com/tesseract-ocr/tesseract) binary installed separately (set `TESSERACT_CMD` to its path on Windows if it's not on `PATH`).
+Fill in `.env`: set `LLM_PROVIDER` to `gemini`, and `GEMINI_API_KEY`. Set `EXTRACTION_MODE` to `vision` (send the bill image straight to the LLM) or `ocr` (local OCR text → LLM). `OCR_ENGINE=tesseract` requires the [Tesseract OCR](https://github.com/tesseract-ocr/tesseract) binary installed separately (set `TESSERACT_CMD` to its path on Windows if it's not on `PATH`).
 
 Start the API:
 
@@ -156,7 +156,7 @@ backend/
 │   │   ├── validation/              arithmetic/business consistency checks (flags, never auto-corrects)
 │   │   ├── questions/                calculator.py (12 deterministic fact functions) + service.py (LLM phrasing)
 │   │   └── export/                  csv_generator.py — exact level1.csv/level2.csv format
-│   ├── integrations/llm/            base.py interface + anthropic_provider.py + gemini_provider.py + factory.py
+│   ├── integrations/llm/            base.py interface + gemini_provider.py + factory.py
 │   └── config/settings.py           reads .env; LLM_PROVIDER / EXTRACTION_MODE / OCR_ENGINE switches
 ├── scripts/generate_results.py      CLI batch entry point — calls the exact same services as the API
 └── data/                            uploads/, processed/{bill_id}/ (ocr.json, extraction.json, validation.json, bill.json, questions.json)
@@ -170,11 +170,11 @@ frontend/
 
 `scripts/generate_results.py` and `POST /api/exports/generate` both call `bill_processing_service.process_bill()` and `questions/service.answer_fixed_question()` — the same code either way, as required.
 
-Extraction and provider are both switchable without touching business logic: `EXTRACTION_MODE=vision|ocr` and `LLM_PROVIDER=anthropic|gemini` in `.env` (or per-request overrides in the API), so both approaches can be benchmarked against the training bills before picking a default.
+Extraction mode is switchable without touching business logic: `EXTRACTION_MODE=vision|ocr` in `.env` (or per-request overrides in the API), so both approaches can be benchmarked against the training bills before picking a default.
 
 ## AI usage
 
-- **LLM APIs used:** Anthropic (`claude-sonnet-4-5` by default, configurable) and Google Gemini (`gemini-2.5-flash` by default, configurable) — selectable via `LLM_PROVIDER` in `.env`. Used for: Level 1 structured extraction (vision or OCR-text mode) and Level 2 answer phrasing (on top of deterministically calculated facts).
+- **LLM API used:** Google Gemini (`gemini-2.5-flash` by default, configurable via `GEMINI_MODEL` in `.env`). Used for: Level 1 structured extraction (vision or OCR-text mode) and Level 2 answer phrasing (on top of deterministically calculated facts).
 - **OCR:** Tesseract (via `pytesseract`), used only when `EXTRACTION_MODE=ocr`. PaddleOCR supported behind the same interface (`OCR_ENGINE=paddleocr`) but not installed by default (heavier dependency).
 - **Ready-made invoice extraction services:** none.
 - **AI coding tools used to write this code:** Claude Code.
