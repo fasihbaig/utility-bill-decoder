@@ -1,0 +1,17 @@
+# Python
+backend/.venv/
+__pycache__/
+*.pyc
+
+# Node
+frontend/node_modules/
+frontend/dist/
+
+# Secrets
+.env
+backend/.env
+
+# Generated / runtime data - never committed, only code-generated
+backend/data/uploads/
+backend/data/processed/
+output/*.csv
